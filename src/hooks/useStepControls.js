@@ -6,6 +6,7 @@ export function useStepControls(go, step) {
 
   useEffect(() => {
     const onWheel = (e) => {
+      if (e.target.closest(".summary")) return;
       if (Math.abs(e.deltaY) < 8) return;
       e.preventDefault();
       const now = Date.now();

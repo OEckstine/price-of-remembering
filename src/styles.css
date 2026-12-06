@@ -308,7 +308,7 @@ button {
   outline-offset: 2px;
 }
 
-\.controls {
+.controls {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);

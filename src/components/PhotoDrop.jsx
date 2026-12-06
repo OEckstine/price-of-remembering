@@ -16,7 +16,11 @@ export default function PhotoDrop({ variant = "large", photoName, onPhoto }) {
     }
   };
 
-  const label = busy ? "Processing…" : photoName ? `Photo: ${photoName}` : "Drop your photo";
+  const label = busy
+    ? "Processing…"
+    : photoName
+      ? `Photo: ${photoName}`
+      : "Drop your photo";
 
   return (
     <label
@@ -35,7 +39,8 @@ export default function PhotoDrop({ variant = "large", photoName, onPhoto }) {
       <span className="drop-title">{label}</span>
       {variant === "large" && (
         <span className="drop-hint">
-          Drag an image here or click to choose. Each year's camera resolution is faked on top.
+          Drag an image here or click to choose. Each year's camera resolution
+          is faked on top.
         </span>
       )}
       <input
