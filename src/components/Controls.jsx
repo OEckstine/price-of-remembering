@@ -1,6 +1,15 @@
 import PhotoDrop from "./PhotoDrop.jsx";
 
-export default function Controls({ step, total, go, firstYear, lastYear, photoName, onPhoto, onResetPhoto }) {
+export default function Controls({
+  step,
+  total,
+  go,
+  firstYear,
+  lastYear,
+  photoName,
+  onPhoto,
+  onResetPhoto,
+}) {
   return (
     <nav className="controls" aria-label="Walkthrough controls">
       <PhotoDrop variant="small" photoName={photoName} onPhoto={onPhoto} />
@@ -12,11 +21,21 @@ export default function Controls({ step, total, go, firstYear, lastYear, photoNa
       <button type="button" className="btn" onClick={() => go(0)}>
         Overview
       </button>
-      <button type="button" className="btn" onClick={() => go(step - 1)} aria-label="Previous year">
+      <button
+        type="button"
+        className="btn"
+        onClick={() => go(step - 1)}
+        aria-label="Previous year"
+      >
         ← Prev
       </button>
-      <button type="button" className="btn btn-dark" onClick={() => go(step + 1)} aria-label="Next year">
-        {step === 0 ? "Step in →" : "Next →"}
+      <button
+        type="button"
+        className="btn btn-dark"
+        onClick={() => go(step + 1)}
+        aria-label="Next year"
+      >
+        {step === 0 ? "Step in →" : step === total ? "Summary →" : "Next →"}
       </button>
       <label className="slider">
         <span>{firstYear}</span>
