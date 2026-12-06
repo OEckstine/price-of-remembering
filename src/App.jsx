@@ -3,6 +3,7 @@ import { loadStory } from "./lib/data.js";
 import { buildLayout } from "./lib/layout.js";
 import { STAND_IN_PHOTOS, DEFAULT_BIRTH_YEAR } from "./config.js";
 import { useStepControls } from "./hooks/useStepControls.js";
+import Cover from "./components/Cover.jsx";
 import Header from "./components/Header.jsx";
 import Stage from "./components/Stage.jsx";
 import OverviewPanel from "./components/OverviewPanel.jsx";
@@ -13,10 +14,9 @@ import Summary from "./components/summary.jsx";
 
 export default function App() {
   const [rows, setRows] = useState([]);
-  const [step, setStep] = useState(0); 
+  const [step, setStep] = useState(0);
   const [birthYear, setBirthYear] = useState(DEFAULT_BIRTH_YEAR);
-  const [customPhotos, setCustomPhotos] = useState(null);
-  const [photoName, setPhotoName] = useState("");
+  const [entered, setEntered] = useState(false); // false = cover is showing
 
   useEffect(() => {
     loadStory().then(setRows);
@@ -24,27 +24,26 @@ export default function App() {
 
   const layout = useMemo(() => buildLayout(rows), [rows]);
   const total = rows.length;
-  const photos = customPhotos ?? STAND_IN_PHOTOS;
+  const photos = STAND_IN_PHOTOS;
   const showSummary = step > total;
   const row = step > 0 && !showSummary ? rows[step - 1] : null;
 
-  const go = useCallback((s) => setStep(Math.max(0, Math.min(total + 1, s))), [total]);
-  useStepControls(go, step);
-
-  const onPhoto = (urls, name) => {
-    setCustomPhotos(urls);
-    setPhotoName(name);
-  };
-  const onResetPhoto = () => {
-    setCustomPhotos(null);
-    setPhotoName("");
-  };
+  const go = useCallback(
+    (s) => setStep(Math.max(0, Math.min(total + 1, s))),
+    [total],
+  );
+  useStepControls(go, step, entered);
 
   if (!total) return <main className="app loading">Loading…</main>;
 
   return (
     <main className="app">
-      <Stage layout={layout} step={Math.min(step, total)} photos={photos} onPick={(i) => go(i + 1)} />
+      <Stage
+        layout={layout}
+        step={Math.min(step, total)}
+        photos={photos}
+        onPick={(i) => go(i + 1)}
+      />
 
       <Header step={step} total={total} />
 
@@ -56,15 +55,18 @@ export default function App() {
           onBirthYear={setBirthYear}
           firstYear={rows[0].year}
           lastYear={rows[total - 1].year}
-          photoName={photoName}
-          onPhoto={onPhoto}
         />
       )}
 
       <ResolutionList rows={rows} activeWidth={row?.photo_width} />
 
       {showSummary && (
-        <Summary rows={rows} birthYear={birthYear} onBack={() => go(total)} onRestart={() => go(0)} />
+        <Summary
+          rows={rows}
+          birthYear={birthYear}
+          onBack={() => go(total)}
+          onRestart={() => go(0)}
+        />
       )}
 
       <Controls
@@ -73,10 +75,9 @@ export default function App() {
         go={go}
         firstYear={rows[0].year}
         lastYear={rows[total - 1].year}
-        photoName={photoName}
-        onPhoto={onPhoto}
-        onResetPhoto={customPhotos ? onResetPhoto : null}
       />
+
+      {!entered && <Cover onEnter={() => setEntered(true)} />}
     </main>
   );
 }

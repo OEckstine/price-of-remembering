@@ -1,12 +1,8 @@
-import PhotoDrop from "./PhotoDrop.jsx";
-
 export default function OverviewPanel({
   birthYear,
   onBirthYear,
   firstYear,
   lastYear,
-  photoName,
-  onPhoto,
 }) {
   return (
     <section className="panel">
@@ -38,8 +34,6 @@ export default function OverviewPanel({
           }
         />
       </label>
-
-      <PhotoDrop variant="large" photoName={photoName} onPhoto={onPhoto} />
     </section>
   );
 }

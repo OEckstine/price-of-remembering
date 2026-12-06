@@ -1,23 +1,6 @@
-import PhotoDrop from "./PhotoDrop.jsx";
-
-export default function Controls({
-  step,
-  total,
-  go,
-  firstYear,
-  lastYear,
-  photoName,
-  onPhoto,
-  onResetPhoto,
-}) {
+export default function Controls({ step, total, go, firstYear, lastYear }) {
   return (
     <nav className="controls" aria-label="Walkthrough controls">
-      <PhotoDrop variant="small" photoName={photoName} onPhoto={onPhoto} />
-      {onResetPhoto && (
-        <button type="button" className="link" onClick={onResetPhoto}>
-          Use stand-in
-        </button>
-      )}
       <button type="button" className="btn" onClick={() => go(0)}>
         Overview
       </button>

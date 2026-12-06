@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
 import { WHEEL_COOLDOWN_MS } from "../config.js";
 
-export function useStepControls(go, step) {
+// Scroll wheel and arrow keys move one step at a time.
+// enabled = false while the cover is showing, so scrolling there does nothing
+export function useStepControls(go, step, enabled = true) {
   const last = useRef(0);
 
   useEffect(() => {
+    if (!enabled) return;
     const onWheel = (e) => {
-      if (e.target.closest(".summary")) return;
+      if (e.target.closest(".summary")) return; // let the dashboard scroll
       if (Math.abs(e.deltaY) < 8) return;
       e.preventDefault();
       const now = Date.now();
@@ -26,5 +29,5 @@ export function useStepControls(go, step) {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [go, step]);
+  }, [go, step, enabled]);
 }

@@ -1,7 +1,6 @@
 export const NOW = 2025;
 export const DEFAULT_BIRTH_YEAR = 1990;
 
-
 const base = import.meta.env.BASE_URL;
 export const STAND_IN_PHOTOS = {
   376: `${base}photos/standin-376.png`,
@@ -10,7 +9,6 @@ export const STAND_IN_PHOTOS = {
   2592: `${base}photos/standin-2592.png`,
   4032: `${base}photos/standin-4032.png`,
 };
-
 
 export const TIERS = [
   { width: 376, blocks: 24, grayscale: true, levels: 16 },
@@ -30,18 +28,28 @@ export const EVENTS = {
 };
 
 export const LAYOUT = {
-  minGap: 170, 
-  extraGap: 560, 
-  minCardWidth: 240, 
-  maxCardWidth: 480, 
-  focusWidth: 460, 
-  perspective: 1400, 
+  minGap: 170,
+  extraGap: 560,
+  minCardWidth: 240,
+  maxCardWidth: 480,
+  focusWidth: 460,
+  perspective: 1400,
 };
 
 export const CAMERA = {
   overview: { x: 270, y: 10, z: -600, span: 1450, tiltX: -24, turnY: -58 },
-  step: { x: 230, y: -20, scale: 1, tiltX: -5, turnY: -16 }, 
+  step: { x: 230, y: -20, scale: 1, tiltX: -5, turnY: -16 },
   durationMs: 1100,
 };
 
 export const WHEEL_COOLDOWN_MS = 650;
+
+export const COVER = {
+  image: `${base}cover.png`,
+  title: "The Price of Remembering",
+  buttonLabel: "Enter the story →",
+  cols: 16,
+  rows: 12,
+  dissolveMs: 900,
+  tileMs: 600,
+};
