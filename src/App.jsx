@@ -12,11 +12,9 @@ import Summary from "./components/summary.jsx";
 
 const STOPS = CHAPTERS.map((c) => c.year);
 
-// The piece opens on the 1990 photo and moves chapter by chapter:
-// story (each chapter year) → overview (all photos) → summary (in numbers).
 export default function App() {
   const [rows, setRows] = useState([]);
-  const [mode, setMode] = useState("story"); // "story" | "overview" | "summary"
+  const [mode, setMode] = useState("story");
   const [year, setYear] = useState(STOPS[0]);
   const [birthYear, setBirthYear] = useState(DEFAULT_BIRTH_YEAR);
 
@@ -56,10 +54,14 @@ export default function App() {
 
   return (
     <main className={`app mode-${mode}`}>
-      {mode === "story" && <StoryView row={row} rows={rows} />}
+      {mode === "story" && (
+        <div className="mode-fade" key="story">
+          <StoryView row={row} rows={rows} />
+        </div>
+      )}
 
       {mode === "overview" && (
-        <>
+        <div className="mode-fade" key="overview">
           <Stage layout={layout} birthYear={birthYear} onPick={goToYear} />
           <OverviewPanel
             birthYear={birthYear}
@@ -68,7 +70,7 @@ export default function App() {
             lastYear={lastYear}
             count={rows.length}
           />
-        </>
+        </div>
       )}
 
       <Header mode={mode} year={year} />

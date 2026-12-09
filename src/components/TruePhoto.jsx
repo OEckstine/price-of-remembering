@@ -19,6 +19,8 @@ export default function TruePhoto({ src, row, camera, maxW, maxH }) {
     <figure className="true-photo">
       <div className="true-photo-frame" style={{ width: maxW }}>
         <img
+          key={src}
+          className="photo-fade"
           src={src}
           alt={`A re-creation of a photo taken with a ${camera}`}
           width={Math.round(w * scale)}

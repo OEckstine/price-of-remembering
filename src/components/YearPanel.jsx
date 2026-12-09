@@ -13,10 +13,10 @@ export default function YearPanel({ row, rows }) {
 
   return (
     <section className="panel story-panel" aria-live="polite">
-      <div className="year">{row.year}</div>
+      <div className="year fade-in" key={`y-${row.year}`}>{row.year}</div>
 
       {chapter ? (
-        <div className="chapter">
+        <div className="chapter fade-up" key={`c-${row.year}`}>
           <h2>{chapter.title}</h2>
           <p>{chapter.body}</p>
           {chapter.reporting && (
@@ -38,10 +38,10 @@ export default function YearPanel({ row, rows }) {
           )}
         </div>
       ) : (
-        <p className="between">Between chapters. Use Next to continue the story.</p>
+        <p className="between fade-in" key={`b-${row.year}`}>Between chapters. Use Next to continue the story.</p>
       )}
 
-      <dl className="stats">
+      <dl className="stats fade-in" key={`s-${row.year}`}>
         {stats.map(([label, value, tone]) => (
           <div key={label}>
             <dt>{label}</dt>

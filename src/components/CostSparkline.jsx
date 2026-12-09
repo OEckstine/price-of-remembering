@@ -40,7 +40,11 @@ export default function CostSparkline({ rows, year }) {
             className={c.year <= year ? "spark-tick is-past" : "spark-tick"}
           />
         ))}
-        <circle cx={x(cur.year)} cy={y(cur.cost_per_photo)} r={4.5} className="spark-dot" />
+        <circle
+          r={4.5}
+          className="spark-dot"
+          style={{ transform: `translate(${x(cur.year)}px, ${y(cur.cost_per_photo)}px)` }}
+        />
       </svg>
       <div className="spark-axis">
         <span>{first.year}</span>

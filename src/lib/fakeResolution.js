@@ -3,7 +3,6 @@ import { TIERS } from "../config.js";
 const OUT_W = 960;
 const OUT_H = 720;
 
-// Loads a File into an <img>.
 export function loadImage(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -17,7 +16,6 @@ export function loadImage(file) {
   });
 }
 
-// Returns { 376: dataURL, 640: dataURL, ... } — the photo as each camera would have taken it.
 export function fakeResolution(img, tiers = TIERS) {
   const out = {};
   tiers.forEach((tier) => {
@@ -27,7 +25,6 @@ export function fakeResolution(img, tiers = TIERS) {
 }
 
 function renderTier(img, { blocks, grayscale, levels }) {
-  // 1. shrink (crop to 4:3) into a tiny canvas
   const bw = blocks || OUT_W;
   const bh = blocks ? Math.round(blocks * 0.75) : OUT_H;
   const small = document.createElement("canvas");
@@ -39,7 +36,17 @@ function renderTier(img, { blocks, grayscale, levels }) {
   const sh = bh / r;
   sx.imageSmoothingEnabled = true;
   sx.imageSmoothingQuality = "high";
-  sx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, bw, bh);
+  sx.drawImage(
+    img,
+    (img.width - sw) / 2,
+    (img.height - sh) / 2,
+    sw,
+    sh,
+    0,
+    0,
+    bw,
+    bh,
+  );
 
   // 2. grayscale and colour reduction
   if (grayscale || levels) {
@@ -52,7 +59,8 @@ function renderTier(img, { blocks, grayscale, levels }) {
         p[i] = p[i + 1] = p[i + 2] = g;
       }
       if (step) {
-        for (let c = 0; c < 3; c++) p[i + c] = Math.round(p[i + c] / step) * step;
+        for (let c = 0; c < 3; c++)
+          p[i + c] = Math.round(p[i + c] / step) * step;
       }
     }
     sx.putImageData(data, 0, 0);
