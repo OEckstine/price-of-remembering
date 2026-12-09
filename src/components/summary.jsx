@@ -107,8 +107,8 @@ export default function Summary({ rows, birthYear, onBack, onRestart }) {
       </div>
 
       <nav className="summary-nav">
-        <button type="button" className="btn" onClick={onBack}>← Back to {now.year}</button>
-        <button type="button" className="btn btn-dark" onClick={onRestart}>Start over</button>
+        <button type="button" className="btn" onClick={onBack}>← Your photos</button>
+        <button type="button" className="btn btn-dark" onClick={onRestart}>Back to 1990</button>
       </nav>
     </section>
   );

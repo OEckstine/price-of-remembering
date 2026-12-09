@@ -1,28 +1,28 @@
-import { CAMERA } from "../config.js";
-import { worldTransform, cardOpacity } from "../lib/layout.js";
+import { CAMERA, photoFor } from "../config.js";
+import { worldTransform } from "../lib/layout.js";
 import PhotoCard from "./PhotoCard.jsx";
 
-
-export default function Stage({ layout, step, photos, onPick }) {
+// The 3D trail of every year's photo. Now only used for the overview near the end.
+export default function Stage({ layout, birthYear, onPick }) {
   return (
     <div className="stage">
       <div
         className="world"
         style={{
-          transform: worldTransform(layout, step),
+          transform: worldTransform(layout, 0),
           transitionDuration: `${CAMERA.durationMs}ms`,
         }}
       >
         <div className="floor-line" style={{ height: layout.length }} aria-hidden="true" />
 
-        {layout.cards.map((card, i) => (
+        {layout.cards.map((card) => (
           <PhotoCard
             key={card.year}
             card={card}
-            src={photos[card.photo_width] ?? photos[4032]}
-            opacity={cardOpacity(i, step)}
-            active={i === step - 1}
-            onClick={() => onPick(i)}
+            src={photoFor(card.year)}
+            opacity={card.year < birthYear ? 0.18 : 1}
+            active={false}
+            onClick={() => onPick(card.year)}
           />
         ))}
       </div>

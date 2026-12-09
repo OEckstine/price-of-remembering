@@ -1,35 +1,28 @@
-export default function Controls({ step, total, go, firstYear, lastYear }) {
+export default function Controls({ mode, year, isLastChapter, next, prev, onYear, firstYear, lastYear }) {
+  const nextLabel =
+    mode === "story" ? (isLastChapter ? "Your photos →" : "Next chapter →") : mode === "overview" ? "In numbers →" : null;
+  const atStart = mode === "story" && year === firstYear;
+
   return (
-    <nav className="controls" aria-label="Walkthrough controls">
-      <button type="button" className="btn" onClick={() => go(0)}>
-        Overview
-      </button>
-      <button
-        type="button"
-        className="btn"
-        onClick={() => go(step - 1)}
-        aria-label="Previous year"
-      >
+    <nav className="controls" aria-label="Story controls">
+      <button type="button" className="btn" onClick={prev} disabled={atStart} aria-label="Previous">
         ← Prev
       </button>
-      <button
-        type="button"
-        className="btn btn-dark"
-        onClick={() => go(step + 1)}
-        aria-label="Next year"
-      >
-        {step === 0 ? "Step in →" : step === total ? "Summary →" : "Next →"}
-      </button>
+      {nextLabel && (
+        <button type="button" className="btn btn-dark" onClick={next}>
+          {nextLabel}
+        </button>
+      )}
       <label className="slider">
         <span>{firstYear}</span>
         <input
           type="range"
-          min={0}
-          max={total}
+          min={firstYear}
+          max={lastYear}
           step={1}
-          value={step}
-          onChange={(e) => go(+e.target.value)}
-          aria-label="Walkthrough position"
+          value={year}
+          onChange={(e) => onYear(+e.target.value)}
+          aria-label="Year"
         />
         <span>{lastYear}</span>
       </label>

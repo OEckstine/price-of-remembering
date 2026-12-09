@@ -1,83 +1,99 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { loadStory } from "./lib/data.js";
 import { buildLayout } from "./lib/layout.js";
-import { STAND_IN_PHOTOS, DEFAULT_BIRTH_YEAR } from "./config.js";
+import { CHAPTERS, DEFAULT_BIRTH_YEAR } from "./config.js";
 import { useStepControls } from "./hooks/useStepControls.js";
-import Cover from "./components/Cover.jsx";
 import Header from "./components/Header.jsx";
 import Stage from "./components/Stage.jsx";
+import StoryView from "./components/StoryView.jsx";
 import OverviewPanel from "./components/OverviewPanel.jsx";
-import YearPanel from "./components/YearPanel.jsx";
-import ResolutionList from "./components/ResolutionList.jsx";
 import Controls from "./components/Controls.jsx";
 import Summary from "./components/summary.jsx";
 
+const STOPS = CHAPTERS.map((c) => c.year);
+
+// The piece opens on the 1990 photo and moves chapter by chapter:
+// story (each chapter year) → overview (all photos) → summary (in numbers).
 export default function App() {
   const [rows, setRows] = useState([]);
-  const [step, setStep] = useState(0);
+  const [mode, setMode] = useState("story"); // "story" | "overview" | "summary"
+  const [year, setYear] = useState(STOPS[0]);
   const [birthYear, setBirthYear] = useState(DEFAULT_BIRTH_YEAR);
-  const [entered, setEntered] = useState(false); // false = cover is showing
 
   useEffect(() => {
     loadStory().then(setRows);
   }, []);
 
   const layout = useMemo(() => buildLayout(rows), [rows]);
-  const total = rows.length;
-  const photos = STAND_IN_PHOTOS;
-  const showSummary = step > total;
-  const row = step > 0 && !showSummary ? rows[step - 1] : null;
 
-  const go = useCallback(
-    (s) => setStep(Math.max(0, Math.min(total + 1, s))),
-    [total],
-  );
-  useStepControls(go, step, entered);
+  const next = useCallback(() => {
+    if (mode === "story") {
+      const n = STOPS.find((y) => y > year);
+      if (n) setYear(n);
+      else setMode("overview");
+    } else if (mode === "overview") setMode("summary");
+  }, [mode, year]);
 
-  if (!total) return <main className="app loading">Loading…</main>;
+  const prev = useCallback(() => {
+    if (mode === "summary") return setMode("overview");
+    if (mode === "overview") return setMode("story");
+    const p = [...STOPS].reverse().find((y) => y < year);
+    if (p) setYear(p);
+  }, [mode, year]);
+
+  const goToYear = useCallback((y) => {
+    setYear(y);
+    setMode("story");
+  }, []);
+
+  useStepControls(next, prev, mode !== "summary");
+
+  if (!rows.length) return <main className="app loading">Loading…</main>;
+
+  const firstYear = rows[0].year;
+  const lastYear = rows[rows.length - 1].year;
+  const row = rows.find((r) => r.year === year) ?? rows[0];
 
   return (
-    <main className="app">
-      <Stage
-        layout={layout}
-        step={Math.min(step, total)}
-        photos={photos}
-        onPick={(i) => go(i + 1)}
-      />
+    <main className={`app mode-${mode}`}>
+      {mode === "story" && <StoryView row={row} rows={rows} />}
 
-      <Header step={step} total={total} />
-
-      {row ? (
-        <YearPanel row={row} birthYear={birthYear} />
-      ) : (
-        <OverviewPanel
-          birthYear={birthYear}
-          onBirthYear={setBirthYear}
-          firstYear={rows[0].year}
-          lastYear={rows[total - 1].year}
-        />
+      {mode === "overview" && (
+        <>
+          <Stage layout={layout} birthYear={birthYear} onPick={goToYear} />
+          <OverviewPanel
+            birthYear={birthYear}
+            onBirthYear={setBirthYear}
+            firstYear={firstYear}
+            lastYear={lastYear}
+            count={rows.length}
+          />
+        </>
       )}
 
-      <ResolutionList rows={rows} activeWidth={row?.photo_width} />
+      <Header mode={mode} year={year} />
 
-      {showSummary && (
+      {mode === "summary" && (
         <Summary
           rows={rows}
           birthYear={birthYear}
-          onBack={() => go(total)}
-          onRestart={() => go(0)}
+          onBack={() => setMode("overview")}
+          onRestart={() => goToYear(STOPS[0])}
         />
       )}
 
-      <Controls
-        step={step}
-        total={total}
-        go={go}
-        firstYear={rows[0].year}
-        lastYear={rows[total - 1].year}
-      />
-
-      {!entered && <Cover onEnter={() => setEntered(true)} />}
+      {mode !== "summary" && (
+        <Controls
+          mode={mode}
+          year={year}
+          isLastChapter={year >= STOPS[STOPS.length - 1]}
+          next={next}
+          prev={prev}
+          onYear={goToYear}
+          firstYear={firstYear}
+          lastYear={lastYear}
+        />
+      )}
     </main>
   );
 }
